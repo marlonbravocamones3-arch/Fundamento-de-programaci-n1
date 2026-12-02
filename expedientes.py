@@ -1,64 +1,94 @@
-# expedientes.py - registro de expedientes con insercion ordenada por prioridad
-from validaciones import prioridad_de
+import os
 
+ARCHIVO = "expedientes.txt"
 
-def posicion_insercion(prioridad, nueva):
-    """Primera posicion cuya prioridad es menor a la nueva (respeta orden de llegada)."""
-    pos = 0
-    while pos < len(prioridad) and prioridad[pos] >= nueva:
-        pos += 1
-    return pos
+def nombre_tipo(num):
+    if num == 1:
+        return "Atencion medica de urgencia"
+    if num == 2:
+        return "Solicitud de medicamentos"
+    if num == 3:
+        return "Ambulancias"
+    if num == 4:
+        return "Personal sanitario"
+    return "Apoyo estructural a centro de salud"
 
+def posicion_insercion(prioridades, prio):
+    i = 0
+    while i < len(prioridades) and prioridades[i] >= prio:
+        i = i + 1
+    return i
 
-def registrar_expediente(codigo, nombre, dni, telefono, tipo, gravedad,
-                         prioridad, estado,
-                         v_nombre, v_dni, v_tel, v_tipo, v_gravedad):
-    """Inserta el expediente en su posicion y devuelve el codigo generado."""
-    p = prioridad_de(v_gravedad)
-    pos = posicion_insercion(prioridad, p)
-    cod = "EXP-" + str(1001 + len(codigo))
-    codigo.insert(pos, cod)
-    nombre.insert(pos, v_nombre)
-    dni.insert(pos, v_dni)
-    telefono.insert(pos, v_tel)
-    tipo.insert(pos, v_tipo)
-    gravedad.insert(pos, v_gravedad)
-    prioridad.insert(pos, p)
-    estado.insert(pos, "Pendiente")
-    return cod
+def registrar_expediente(listas, codigo, nombre, dni, tel, tipo, grav, prio):
+    codigos, nombres, dnis, telefonos, tipos, gravedades, prioridades, estados = listas
+    pos = posicion_insercion(prioridades, prio)
+    codigos.insert(pos, codigo)
+    nombres.insert(pos, nombre)
+    dnis.insert(pos, dni)
+    telefonos.insert(pos, tel)
+    tipos.insert(pos, tipo)
+    gravedades.insert(pos, grav)
+    prioridades.insert(pos, prio)
+    estados.insert(pos, "Pendiente")
 
-
-def buscar_lineal(claves, buscado):
-    """Busqueda lineal: devuelve la posicion encontrada o -1 si no existe."""
-    for i in range(len(claves)):
-        if claves[i] == buscado:
+def buscar_lineal(codigos, dnis, criterio):
+    i = 0
+    while i < len(codigos):
+        if codigos[i] == criterio or dnis[i] == criterio:
             return i
+        i = i + 1
     return -1
 
-
-def mostrar_expediente(codigo, nombre, dni, telefono, tipo, gravedad, estado, i):
-    print("Codigo:", codigo[i], "| Solicitante:", nombre[i],
-          "| DNI:", dni[i], "| Tel:", telefono[i])
-    print("Solicitud:", tipo[i], "| Gravedad:", gravedad[i], "| Estado:", estado[i])
-
-
-def consultar_expediente(codigo, nombre, dni, telefono, tipo, gravedad, estado):
-    buscado = input("Ingrese el codigo (EXP-xxxx) o el DNI: ").strip().upper()
-    pos = buscar_lineal(codigo, buscado)
-    if pos == -1:
-        pos = buscar_lineal(dni, buscado)
-    if pos == -1:
-        print("Expediente no encontrado.")
+def consultar_expediente(listas, criterio):
+    codigos, nombres, dnis, telefonos, tipos, gravedades, prioridades, estados = listas
+    idx = buscar_lineal(codigos, dnis, criterio)
+    if idx == -1:
+        print("Expediente no encontrado")
     else:
-        mostrar_expediente(codigo, nombre, dni, telefono, tipo, gravedad, estado, pos)
+        print("Codigo:", codigos[idx])
+        print("Solicitante:", nombres[idx])
+        print("DNI:", dnis[idx])
+        print("Telefono:", telefonos[idx])
+        print("Solicitud:", tipos[idx])
+        print("Gravedad:", gravedades[idx])
+        print("Estado:", estados[idx])
 
+def listar_priorizado(listas):
+    codigos, nombres, dnis, telefonos, tipos, gravedades, prioridades, estados = listas
+    if len(codigos) == 0:
+        print("No hay expedientes registrados")
+    else:
+        print("===== LISTADO PRIORIZADO (mayor a menor urgencia) =====")
+        for i in range(len(codigos)):
+            print(i + 1, ")", codigos[i], "|", nombres[i], "|", dnis[i], "|",
+                  telefonos[i], "|", tipos[i], "|", gravedades[i], "|", estados[i])
 
-def listar_priorizado (codigo, nombre, dni, telefono, tipo, gravedad, estado):
-    """Muestra todos los expedientes (ya estan ordenados de mayor a menor urgencia)."""
-    if len(codigo) == 0:
-        print("No hay expedientes registrados.")
-        return
-    print("===== LISTADO PRIORIZADO (de mayor a menor urgencia) =====")
-    for i in range(len(codigo)):
-        print(str(i + 1) + ")")
-        mostrar_expediente(codigo, nombre, dni, telefono, tipo, gravedad, estado, i)
+def guardar_expedientes(listas):
+    codigos, nombres, dnis, telefonos, tipos, gravedades, prioridades, estados = listas
+    with open(ARCHIVO, "w", encoding="utf-8") as f:
+        for i in range(len(codigos)):
+            linea = (codigos[i] + "|" + nombres[i] + "|" + dnis[i] + "|" + telefonos[i] + "|"
+                     + tipos[i] + "|" + gravedades[i] + "|" + str(prioridades[i]) + "|" + estados[i])
+            f.write(linea + "\n")
+
+def cargar_expedientes(listas):
+    codigos, nombres, dnis, telefonos, tipos, gravedades, prioridades, estados = listas
+    correlativo = 1001
+    if os.path.exists(ARCHIVO):
+        with open(ARCHIVO, "r", encoding="utf-8") as f:
+            for linea in f:
+                linea = linea.strip()
+                if linea != "":
+                    p = linea.split("|")
+                    codigos.append(p[0])
+                    nombres.append(p[1])
+                    dnis.append(p[2])
+                    telefonos.append(p[3])
+                    tipos.append(p[4])
+                    gravedades.append(p[5])
+                    prioridades.append(int(p[6]))
+                    estados.append(p[7])
+                    numero = int(p[0][4:])
+                    if numero >= correlativo:
+                        correlativo = numero + 1
+    return correlativo
