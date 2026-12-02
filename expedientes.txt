@@ -1,0 +1,4 @@
+EXP-1001|Marlon Bravo|61424830|977496441|Atencion medica de urgencia|alta|3|Pendiente
+EXP-1004|Juan Ramos|45678321|987526354|Personal sanitario|alta|3|Pendiente
+EXP-1003|Pedro Paredes|87654321|456789123|Ambulancias|media|2|Pendiente
+EXP-1002|Carlos Prado|12345678|945462311|Solicitud de medicamentos|baja|1|Pendiente
