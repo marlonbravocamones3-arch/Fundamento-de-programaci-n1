@@ -52,7 +52,7 @@ En los establecimientos de salud, las solicitudes se registran a mano en cuadern
 | CP-07 | Persistencia tras reiniciar | Recupera los datos y continúa el correlativo |
 
 ## Capturas
-En la carpeta de archivos 
+En la carpeta de capturas
 
 ## Integrantes
 - Marlon Anthony Bravo 
