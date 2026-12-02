@@ -52,9 +52,7 @@ En los establecimientos de salud, las solicitudes se registran a mano en cuadern
 | CP-07 | Persistencia tras reiniciar | Recupera los datos y continúa el correlativo |
 
 ## Capturas
-![Registro de expediente](capturas/Captura 1.png)
-![Listado priorizado](capturas/Captura 3.png)
-![Archivo expedientes.txt](_pycache_/expedientes.txt)
+En la carpeta de archivos 
 
 ## Integrantes
 - Marlon Anthony Bravo 
